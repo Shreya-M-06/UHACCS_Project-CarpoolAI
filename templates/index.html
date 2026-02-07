@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}CarpoolAI - Smart Ride Matching{% endblock %}
+
+{% block content %}
+<div class="landing">
+    <div class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Smarter rides<br>with friends.
+            </h1>
+            <p class="hero-subtitle">
+                AI-powered carpool matching that pairs you with mutual friends
+                heading the same way, at the same time. Save gas, split costs,
+                reduce emissions — together.
+            </p>
+            <div class="hero-actions">
+                <a href="/register" class="btn btn-primary btn-lg">Create Account</a>
+                <a href="/login" class="btn btn-outline btn-lg">Sign In</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-card">
+                <div class="card-route">
+                    <div class="route-dot start"></div>
+                    <div class="route-line"></div>
+                    <div class="route-dot pickup"></div>
+                    <div class="route-line"></div>
+                    <div class="route-dot end"></div>
+                </div>
+                <div class="card-details">
+                    <div class="card-step">
+                        <span class="step-label">Your start</span>
+                        <span class="step-place">123 Main St, New Brunswick</span>
+                    </div>
+                    <div class="card-step">
+                        <span class="step-label">Pick up Bob</span>
+                        <span class="step-place">456 College Ave</span>
+                    </div>
+                    <div class="card-step">
+                        <span class="step-label">Destination</span>
+                        <span class="step-place">Times Square, NYC</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature">
+            <div class="feature-icon">🤝</div>
+            <h3>Friends Only</h3>
+            <p>Only matches you with mutual friends on the app — people you already know and trust.</p>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">🧠</div>
+            <h3>AI Matching</h3>
+            <p>Scores compatibility by time, destination, starting point, and seat availability.</p>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">🗺️</div>
+            <h3>Route Optimization</h3>
+            <p>Calculates the most efficient pickup route so nobody wastes time on detours.</p>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">🔔</div>
+            <h3>Smart Notifications</h3>
+            <p>Get notified instantly when a friend's trip matches yours.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

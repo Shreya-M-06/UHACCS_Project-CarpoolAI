@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CarpoolAI{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- ─── Tab Navigation ─── -->
+    <div class="tab-bar">
+        <button class="tab active" data-tab="new-trip">
+            <span class="tab-icon">➕</span> New Trip
+        </button>
+        <button class="tab" data-tab="my-trips">
+            <span class="tab-icon">📋</span> My Trips
+        </button>
+        <button class="tab" data-tab="matches">
+            <span class="tab-icon">🚗</span> Matches
+        </button>
+        <button class="tab" data-tab="friends">
+            <span class="tab-icon">👥</span> Friends
+            <span class="tab-badge" id="friendBadge" style="display:none"></span>
+        </button>
+        <button class="tab" data-tab="notifications">
+            <span class="tab-icon">🔔</span> Alerts
+            <span class="tab-badge" id="notifBadge">{{ notifications|length }}</span>
+        </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  TAB: New Trip Request                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel active" id="panel-new-trip">
+        <div class="panel-grid">
+            <div class="form-panel">
+                <h2 class="panel-title">Create Trip Request</h2>
+                <p class="panel-desc">Tell us your trip details and we'll find friends heading the same way.</p>
+
+                <form id="tripForm" class="trip-form">
+                    <!-- Date & Time -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tripDate">Date</label>
+                            <input type="date" id="tripDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tripTime">Departure Time</label>
+                            <input type="time" id="tripTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="flexibility">Flexibility (±min)</label>
+                            <select id="flexibility">
+                                <option value="15">±15 min</option>
+                                <option value="30" selected>±30 min</option>
+                                <option value="45">±45 min</option>
+                                <option value="60">±1 hour</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Starting Location -->
+                    <div class="form-group">
+                        <label for="startInput">Starting Location</label>
+                        <div class="location-input-wrap">
+                            <input type="text" id="startInput" placeholder="Type an address..."
+                                   autocomplete="off" required>
+                            <div class="location-dropdown" id="startDropdown"></div>
+                        </div>
+                        <input type="hidden" id="startLat">
+                        <input type="hidden" id="startLng">
+                        <input type="hidden" id="startAddress">
+                    </div>
+
+                    <!-- Destination -->
+                    <div class="form-group">
+                        <label for="destInput">Destination</label>
+                        <div class="location-input-wrap">
+                            <input type="text" id="destInput" placeholder="Type an address..."
+                                   autocomplete="off" required>
+                            <div class="location-dropdown" id="destDropdown"></div>
+                        </div>
+                        <input type="hidden" id="destLat">
+                        <input type="hidden" id="destLng">
+                        <input type="hidden" id="destAddress">
+                    </div>
+
+                    <!-- Car Info -->
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="hasCar" onchange="toggleSeats()">
+                            <span class="checkmark"></span>
+                            I have a car and can drive
+                        </label>
+                    </div>
+
+                    <div class="form-group" id="seatsGroup" style="display:none">
+                        <label for="seats">Available Seats (excluding driver)</label>
+                        <select id="seats">
+                            <option value="1">1 seat</option>
+                            <option value="2">2 seats</option>
+                            <option value="3" selected>3 seats</option>
+                            <option value="4">4 seats</option>
+                            <option value="5">5 seats</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">
+                        🔍 Find Carpool Matches
+                    </button>
+                </form>
+
+                <div id="matchResult" class="match-result" style="display:none"></div>
+            </div>
+
+            <!-- Map Preview -->
+            <div class="map-panel">
+                <div id="tripMap" class="map-container"></div>
+                <p class="map-hint">Map updates as you enter locations</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  TAB: My Trips                                             -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-my-trips">
+        <h2 class="panel-title">My Trip Requests</h2>
+        <div id="tripsList" class="cards-grid">
+            <div class="loading">Loading trips...</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  TAB: Matches                                              -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-matches">
+        <div class="panel-header">
+            <h2 class="panel-title">Carpool Matches</h2>
+            <button class="btn btn-outline btn-sm" onclick="runMatching()">
+                🧠 Run AI Matching
+            </button>
+        </div>
+        <div id="matchesList" class="cards-grid">
+            <div class="loading">Loading matches...</div>
+        </div>
+        <div id="matchMap" class="map-container map-large" style="display:none"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  TAB: Friends                                              -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-friends">
+        <h2 class="panel-title">Friends</h2>
+
+        <!-- Add Friend -->
+        <div class="friend-add">
+            <div class="form-group">
+                <label>Add a friend by username</label>
+                <div class="input-action">
+                    <input type="text" id="friendSearch" placeholder="Search username..."
+                           autocomplete="off">
+                    <button class="btn btn-primary" onclick="sendFriendRequest()">Add</button>
+                </div>
+                <div id="userSearchResults" class="search-results"></div>
+            </div>
+        </div>
+
+        <!-- Pending Requests -->
+        <div id="pendingRequests" class="section"></div>
+
+        <!-- Friends List -->
+        <div id="friendsList" class="section">
+            <div class="loading">Loading friends...</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  TAB: Notifications                                        -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-notifications">
+        <div class="panel-header">
+            <h2 class="panel-title">Notifications</h2>
+            <button class="btn btn-outline btn-sm" onclick="markAllRead()">
+                Mark All Read
+            </button>
+        </div>
+        <div id="notifList" class="notif-list">
+            <div class="loading">Loading notifications...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

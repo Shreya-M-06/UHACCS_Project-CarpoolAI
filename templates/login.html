@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Sign In - CarpoolAI{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-subtitle">Sign in to find your next carpool</p>
+
+        <form method="POST" action="/login" class="auth-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus
+                       placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account? <a href="/register">Create one</a>
+        </p>
+
+        <div class="demo-hint">
+            <p><strong>Demo accounts:</strong> alice, bob, charlie, diana, eve</p>
+            <p>Password: <code>pass</code></p>
+            <button class="btn btn-outline btn-sm" onclick="seedDemo()" id="seedBtn">
+                Load Demo Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+async function seedDemo() {
+    const btn = document.getElementById('seedBtn');
+    btn.textContent = 'Loading...';
+    btn.disabled = true;
+    try {
+        const res = await fetch('/api/seed-demo', { method: 'POST' });
+        const data = await res.json();
+        btn.textContent = '✓ Demo data loaded!';
+        btn.classList.add('btn-success');
+    } catch (e) {
+        btn.textContent = 'Error - try again';
+        btn.disabled = false;
+    }
+}
+</script>
+{% endblock %}
